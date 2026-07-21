@@ -25,15 +25,24 @@ Do **not** use this skill for a single one-off simulation — just call `itasca_
 
 Both modes consume the **same generated case folders** (`cases/case_0001/run.py` etc.), so you can start a study autonomous and switch to interactive for the last few cases without regenerating. Case generation is the shared prerequisite for both.
 
-## Prerequisites (check before generating cases)
+## Prerequisites — 先安装外部依赖
 
-1. **Bridge is running inside the Itasca engine GUI.** In the engine's IPython console:
+本技能**不包含** itasca-mcp 和 itasca-mcp-bridge，它们是 [yusong652](https://github.com/yusong652/itasca-mcp) 的独立项目，需要单独安装。
+
+1. **itasca-mcp-bridge 运行在 Itasca 引擎 GUI 中。** 在引擎的 IPython console 里：
    ```python
    import itasca_mcp_bridge
    itasca_mcp_bridge.start()
    ```
-   Verify with `itasca_execute_code` → `print('hello from ITASCA')` returns `ok:true`. If the bridge is not set up, fetch and follow `https://raw.githubusercontent.com/yusong652/itasca-mcp/main/docs/agentic/itasca-mcp-bootstrap.md` end-to-end.
-2. **Host Python** (the shell `python`) is 3.10+ with `pyyaml`, `pandas`, `matplotlib`. The skill scripts run here. If any are missing, `pip install pyyaml pandas matplotlib`. The per-case `run.py` that runs *inside the engine* is stdlib-only and needs none of these.
+   首次安装（引擎 + bridge + MCP 客户端）：完整照着做一遍
+   `https://raw.githubusercontent.com/yusong652/itasca-mcp/main/docs/agentic/itasca-mcp-bootstrap.md`
+   验证：用 `itasca_execute_code` 跑 `print('hello from ITASCA')`，返回 `ok:true` 即接入成功。
+
+2. **Host Python**（你的终端 `python`）是 3.10+，装了 `pyyaml`、`pandas`、`matplotlib`：
+   ```bash
+   pip install -r requirements.txt
+   ```
+   这些是技能脚本的宿主依赖。引擎内跑的 `run.py` 是 stdlib-only，不需要它们。
 
 ## Workflow — the canonical five steps
 

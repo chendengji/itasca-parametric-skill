@@ -70,8 +70,10 @@ def _post(url: str, payload: dict) -> dict:
     except urllib.error.URLError as exc:
         raise ConnectionError(
             "cannot reach itasca-mcp-bridge at %s (%s). "
-            "Start it in the engine GUI: import itasca_mcp_bridge; "
-            "itasca_mcp_bridge.start()" % (url, exc)
+            "The itasca-mcp-bridge is a SEPARATE dependency (yusong652/itasca-mcp).\n"
+            "  - First-time setup: https://raw.githubusercontent.com/yusong652/itasca-mcp/main/docs/agentic/itasca-mcp-bootstrap.md\n"
+            "  - Already installed? Start it in the engine GUI:\n"
+            "      import itasca_mcp_bridge; itasca_mcp_bridge.start()" % (url, exc)
         ) from exc
 
 
