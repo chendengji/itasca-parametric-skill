@@ -1,0 +1,57 @@
+# Example Itasca parametric study: FLAC3D anisotropic tunnel.
+# Sweeps the joint dip angle and records the crown displacement + unbalanced ratio.
+#
+# Adapted from the columnar-basalt tunnel reference model. Run with:
+#   python generate_cases.py --config examples/flac3d_tunnel_sigma3/config.yaml
+#   python run_study.py      --config examples/flac3d_tunnel_sigma3/config.yaml
+#   python collect_results.py --config examples/flac3d_tunnel_sigma3/config.yaml
+#   python plot.py            --config examples/flac3d_tunnel_sigma3/config.yaml
+
+project:
+  name: flac_tunnel_dip
+
+solver:
+  software: flac          # pfc | flac | 3dec | mpoint | massflow
+  version: "9.0"          # doc version the agent should query when looking up commands
+  bridge_url: http://localhost:9001
+  reset_before_run: true  # each case starts from a clean model
+  poll_interval_s: 5
+  per_case_timeout_s: 1800
+  stop_on_error: false
+
+model:
+  template: tunnel_template.dat   # relative to this config file's directory
+
+# Independent parameter (explicit value list) + two dependent (expr) params.
+# expr params may reference any parameter already in scope, in config order.
+parameters:
+  dip3:
+    values: [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180]
+  dip1:
+    expr: "dip3 + 90"
+  savefile:
+    expr: "'tunnel-{:03d}'.format(dip3)"
+
+# FISH expressions evaluated after `model solve` in each case.
+# These are Itasca 9 FISH intrinsics; use itasca_query_command /
+# itasca_browse_reference to look up correct names for your engine+version.
+extract:
+  crown_disp: "gp.disp.z(gp.near(0.0, 0.0, 1.0))"
+  unbalanced_ratio: "mech.unbalanced.ratio"
+
+plots:
+  - x: dip3
+    y: crown_disp
+    filename: crown_disp_vs_dip3.png
+    title: Crown displacement vs joint dip
+  - x: dip3
+    y: unbalanced_ratio
+    filename: unbalanced_vs_dip3.png
+    title: Unbalanced ratio vs joint dip
+
+# Optional regression baseline (copy results.csv here after a known-good run):
+# regression:
+#   reference_file: reference_values.csv
+#   tolerance:
+#     crown_disp: 1.0e-6
+#     unbalanced_ratio: 1.0e-9

@@ -1,0 +1,12 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated study output if a user runs the examples from inside this skill dir
+# (studies normally land in the user's CWD, not here, but just in case)
+/projects/
+/*.sav
+/results.csv
+/results.json
+/status.json
+/manifest.json

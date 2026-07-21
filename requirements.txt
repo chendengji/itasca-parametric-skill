@@ -1,0 +1,6 @@
+# Host-side dependencies for the itasca-parametric-skill skill scripts.
+# (The per-case run.py that runs INSIDE the Itasca engine is stdlib-only
+#  and needs none of these.)
+pyyaml
+pandas
+matplotlib

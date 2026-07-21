@@ -1,0 +1,55 @@
+# Example Itasca parametric study: PFC3D bonded-ball block, friction sweep.
+# Shows a 2-parameter Cartesian sweep (fric x kn) with FISH extraction + plots.
+#
+#   python generate_cases.py   --config examples/pfc3d_ucs_fric/config.yaml
+#   python run_study.py        --config examples/pfc3d_ucs_fric/config.yaml
+#   python collect_results.py --config examples/pfc3d_ucs_fric/config.yaml
+#   python plot.py             --config examples/pfc3d_ucs_fric/config.yaml
+
+project:
+  name: pfc_fric_sweep
+
+solver:
+  software: pfc
+  version: "9.0"
+  bridge_url: http://localhost:9001
+  reset_before_run: true
+  poll_interval_s: 5
+  per_case_timeout_s: 1800
+  stop_on_error: false
+
+model:
+  template: ucs_template.p3dat
+
+parameters:
+  fric:
+    linspace: [0.0, 0.6, 7]     # 0.0, 0.1, 0.2, ..., 0.6
+  kn:
+    values: [5e7, 5e8, 5e9]
+
+# FISH intrinsics valid in PFC9. To calibrate against a physical target
+# (e.g. UCS), define a FISH function in the template that computes it and
+# reference it here, e.g. extract: { ucs: "ucs()" } -- see the template.
+extract:
+  unbalanced_ratio: "mech.unbalanced.ratio"
+  contact_num: "contact.num"
+  ball_num: "ball.num"
+
+plots:
+  - x: fric
+    y: contact_num
+    filename: contacts_vs_fric.png
+    title: Contact count vs ball friction
+  - x: kn
+    y: unbalanced_ratio
+    filename: unbalanced_vs_kn.png
+    title: Unbalanced ratio vs normal stiffness
+
+# Grid-mode calibration: if you define a FISH ucs() in the template and add
+# it to extract above, rank cases by closeness to the target UCS:
+# calibration:
+#   target:
+#     metric: ucs
+#     value: 65.0e6        # 65 MPa, from a lab test
+#     sense: match
+#   tolerance: 0.05        # within 5% => calibrated

@@ -1,0 +1,52 @@
+;---------------------------------------------------------------------
+;   FLAC3D: pre-stressed anisotropic rock mass around a long tunnel
+;   (plane-strain, columnar-basalt ubiquitous-joint model).
+;   Parameters are injected by the skill: {dip3}, {dip1}, {savefile}.
+;   Lines beginning with ; are comments; ... continues a command.
+;---------------------------------------------------------------------
+model new
+zone delete
+model large-strain off
+
+; --- geometry & mesh ---
+zone create radial-cylinder size 1 1 50 50 ratio 1 1 1 1.1 ...
+      point 1 20 0 0 point 2 0 0.2 0 point 3 0 0 20 dimension 1 1 1 1
+zone reflect normal -1 0 0 origin 0 0 0
+zone reflect normal 0 0 -1 origin 0 0 0
+
+; --- constitutive model & properties ---
+zone cmodel assign columnar-basalt
+zone property flag-matrix-plastic false
+zone property young 60e3 poisson 0.30
+zone property space-1 0.1 space-2 0.1 space-3 0.1
+zone property stiffness-normal-1 1200e3 stiffness-normal-2 1200e3 stiffness-normal-3 300e3
+zone property stiffness-shear-1 1200e3 stiffness-shear-2 1200e3 stiffness-shear-3 50.4e3
+
+zone property dip-1 {dip1} dip-direction-1 90
+zone property normal-x-2 0 normal-y-2 1 normal-z-2 0
+zone property dip-3 {dip3} dip-direction-3 90
+zone property joint-cohesion-1 5.0  joint-friction-1 5  joint-dilation-1 0 joint-tension-1 1e20
+zone property joint-cohesion-2 1e20 joint-friction-2 0  joint-dilation-2 0 joint-tension-2 1e20
+zone property joint-cohesion-3 5.0  joint-friction-3 10 joint-dilation-3 0 joint-tension-3 1e20
+
+; --- initial stress & boundary conditions ---
+zone initialize stress-xx -8
+zone initialize stress-yy -10
+zone initialize stress-zz -12
+zone gridpoint fix velocity-z range position-z -20.1 -19.9
+zone gridpoint fix velocity-z range position-z 19.9 20.1
+zone gridpoint fix velocity-x range position-x -20.1 -19.9
+zone gridpoint fix velocity-x range position-x 19.9 20.1
+zone gridpoint fix velocity-y
+
+; --- monitoring ---
+zone history displacement-x position 1 0 0
+zone history velocity-x position 1 0 0
+zone history unbalanced-force-y position 1 0 0
+zone history unbalanced-force-z position 1 0 0
+history interval 20
+
+; --- solve ---
+model solve
+
+; model save "{savefile}.sav"   ; uncomment to persist (saves land in engine CWD)

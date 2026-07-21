@@ -1,0 +1,29 @@
+;---------------------------------------------------------------------
+;   PFC3D: bonded-ball block, friction & stiffness sensitivity sweep.
+;   Placeholders injected by the skill: {fric}, {kn}.
+;   Verify PFC9 FISH intrinsics / commands with itasca_query_command /
+;   itasca_query_python_api (software=pfc, version=9.0) before relying on them.
+;---------------------------------------------------------------------
+model new
+domain extent -10 10 condition destroy
+
+; --- specimen: random ball assembly in a box ---
+ball distribute porosity 0.38 radius 0.08 0.12 box -2 2 -2 2 -2 2
+ball attribute density 2650 damp 0.7
+
+; --- contact model: linear, deformability set from {kn} ---
+cmat default model linear method deformability emod {kn} kratio 2.0
+cmat default property fric {fric}
+ball property fric {fric}
+model clean
+
+; --- settle to equilibrium ---
+ball attribute displacement 0 0 0
+model cycle 2000 calm 100
+model solve ratio-average 1.0e-5
+
+; --- example FISH accessor for a UCS-style target (see config.yaml) ---
+; fish define ucs
+;   local top = wall.find(1)        ; id of the top platen
+;   ucs = math.abs(wall.force.contact.z(top)) / (4.0 * 4.0)
+; end
