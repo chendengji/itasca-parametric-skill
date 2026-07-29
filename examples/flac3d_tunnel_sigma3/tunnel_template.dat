@@ -5,6 +5,7 @@
 ;   Lines beginning with ; are comments; ... continues a command.
 ;---------------------------------------------------------------------
 model new
+model deterministic on
 zone delete
 model large-strain off
 

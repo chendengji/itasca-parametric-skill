@@ -42,13 +42,16 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_TEMPLATE = os.path.join(SKILL_DIR, "templates", "case_run.py.tpl")
 
 
-def _author_run_py(extract: dict, reset_before: bool) -> str:
+def _author_run_py(extract: dict, reset_before: bool, large_strain: bool,
+                   auto_save_path: str) -> str:
     """Render the engine entry script from case_run.py.tpl with study-level values."""
     with open(RUN_TEMPLATE, "r", encoding="utf-8") as f:
         text = f.read()
     extract_literal = json.dumps(extract, indent=2, ensure_ascii=False)
     text = text.replace("__EXTRACT_JSON__", extract_literal)
     text = text.replace("__RESET_BEFORE__", "True" if reset_before else "False")
+    text = text.replace("__LARGE_STRAIN__", "True" if large_strain else "False")
+    text = text.replace("__AUTO_SAVE_PATH__", auto_save_path)
     return text
 
 
@@ -82,7 +85,9 @@ def main() -> int:
         if not isinstance(extract, dict):
             raise StudyError("'extract' must be a mapping of metric -> FISH expression")
         reset_before = bool((config.get("solver") or {}).get("reset_before_run", True))
-        run_py_text = _author_run_py(extract, reset_before)
+        large_strain = bool((config.get("solver") or {}).get("large_strain", False))
+        auto_save = (config.get("model") or {}).get("auto_save", "")
+        run_py_text = _author_run_py(extract, reset_before, large_strain, auto_save)
 
         generated = 0
         skipped_done = 0

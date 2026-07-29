@@ -18,6 +18,7 @@ solver:
   version: "9.0"            # doc version the agent should pass to the doc tools
   bridge_url: http://localhost:9001
   reset_before_run: true   # run.py issues 'model new' before the case's commands
+  large_strain: false       # if true, run.py issues 'model large-strain on' after reset
   poll_interval_s: 5        # run_study.py: seconds between status polls
   per_case_timeout_s: 1800  # run_study.py: wall budget per case; interrupts on exceed
   stop_on_error: false      # run_study.py: false = continue past a failed case

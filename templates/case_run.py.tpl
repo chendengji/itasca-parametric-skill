@@ -30,6 +30,15 @@ EXTRACT = __EXTRACT_JSON__
 # clean model regardless of what a previous case left in the engine.
 RESET_BEFORE_RUN = __RESET_BEFORE__
 
+# If True, enable large-strain mode before replaying model commands.
+# Required by many constitutive models (e.g. mohr-coulomb) for the solve step.
+LARGE_STRAIN = __LARGE_STRAIN__
+
+# If non-empty, automatically model save <path> after commands and extraction.
+# Relative paths are resolved against the host engine's current working
+# directory (the engine CWD may differ from the case directory).
+AUTO_SAVE_PATH = "__AUTO_SAVE_PATH__"
+
 
 def _write_result(result):
     with open(RESULT_JSON, "w", encoding="utf-8") as f:
@@ -84,7 +93,7 @@ def _strip_inline_comment(line):
     return line
 
 
-def _fish_eval(it, expr):
+def _fish_eval(it, expr, suffix=""):
     """Evaluate a FISH expression and return its value.
 
     Itasca 9's itasca.fish module has get/set/call_function but no eval, so we
@@ -94,7 +103,7 @@ def _fish_eval(it, expr):
     e = expr.strip()
     if e.startswith("[") and e.endswith("]"):
         e = e[1:-1].strip()
-    func = "__iparam_metric"
+    func = "__iparam_%s" % suffix
     # FISH function returns the value of the symbol matching its name.
     it.command("fish define %s\n  %s = %s\nend" % (func, func, e))
     return it.fish.call_function(func)
@@ -128,6 +137,10 @@ def main():
     try:
         if RESET_BEFORE_RUN:
             it.command("model new")
+            # Ensure results are repeatable across runs.
+            it.command("model deterministic on")
+        if LARGE_STRAIN:
+            it.command("model large-strain on")
 
         with open(MODEL_DAT, "r", encoding="utf-8") as f:
             template_text = f.read()
@@ -141,15 +154,23 @@ def main():
                 )
 
         # Extraction: evaluate each configured FISH expression.
-        for name, expr in EXTRACT.items():
+        for idx, name_expr in enumerate(EXTRACT.items()):
+            name, expr = name_expr
             try:
-                result["metrics"][name] = _fish_eval(it, expr)
+                result["metrics"][name] = _fish_eval(it, expr, suffix=str(idx))
             except Exception as exc:
                 result["metrics"][name] = None
                 result["extract_errors"][name] = str(exc)
 
         if result["extract_errors"]:
             result["status"] = "partial"
+
+        # Auto-save the model state if configured.
+        if AUTO_SAVE_PATH:
+            try:
+                it.command("model save %s" % AUTO_SAVE_PATH)
+            except Exception as exc:
+                result.setdefault("save_error", str(exc))
 
         _write_result(result)
         print("__CASE_DONE__ %s status=%s" % (result["case_id"], result["status"]))
